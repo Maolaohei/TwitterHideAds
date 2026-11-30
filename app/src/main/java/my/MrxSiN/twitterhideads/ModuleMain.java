@@ -1,6 +1,7 @@
 package my.MrxSiN.twitterhideads;
 
 import android.content.Context;
+import android.os.Build;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -82,12 +83,15 @@ public final class ModuleMain extends XposedModule {
             return;
         }
 
+        Context context = rawContext instanceof Context ? (Context) rawContext : null;
+        // 媒体下载不依赖广告策略核心；即使 Brainfuck 加载失败也保持可用。
+        installMediaDownloader(context);
+
         if (!NativePolicy.load()) {
             ModuleRuntime.log("Brainfuck policy core unavailable; fail-open mode active: "
                     + NativePolicy.failure());
             return;
         }
-        Context context = rawContext instanceof Context ? (Context) rawContext : null;
         CompatibilityProfile.DetectedVersion detected =
                 CompatibilityProfile.detect(context);
         CompatibilityProfile.Profile exact = CompatibilityProfile.selectExact(detected);
@@ -125,6 +129,25 @@ public final class ModuleMain extends XposedModule {
         } catch (Throwable throwable) {
             ModuleRuntime.log(
                     "Timeline blocker initialization failed; fail-open mode active",
+                    throwable
+            );
+        }
+    }
+
+    /**
+     * 媒体下载与长按菜单。两者都是可选增强：失败不影响广告过滤主链。
+     */
+    private void installMediaDownloader(Context context) {
+        try {
+            if (Build.VERSION.SDK_INT < 29) {
+                ModuleRuntime.log("Media downloader requires Android 10 (API 29); skipped");
+                return;
+            }
+            MediaDownloadManager.init(context);
+            LongPressHook.install(hostClassLoader);
+        } catch (Throwable throwable) {
+            ModuleRuntime.log(
+                    "Media downloader initialization failed; ad filtering remains active",
                     throwable
             );
         }
