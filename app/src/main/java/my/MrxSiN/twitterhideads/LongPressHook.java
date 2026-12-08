@@ -101,6 +101,9 @@ final class LongPressHook {
     }
 
     private static void onEvent(Object event, int kind) {
+        if (!ConfigStore.longPress()) {
+            return;
+        }
         if (event == null) {
             return;
         }

@@ -40,7 +40,7 @@ public final class ModuleMain extends XposedModule {
         }
 
         hostClassLoader = param.getClassLoader();
-        ModuleRuntime.log("Twitter Hide Ads v" + MODULE_VERSION
+        ModuleRuntime.log("X Pro v" + MODULE_VERSION
                 + ": loading in " + processName
                 + ", framework=" + getFrameworkName()
                 + " " + getFrameworkVersion()
@@ -84,6 +84,9 @@ public final class ModuleMain extends XposedModule {
         }
 
         Context context = rawContext instanceof Context ? (Context) rawContext : null;
+        ConfigStore.load(context);
+        ConfigStore.watch(context);
+
         // 媒体下载不依赖广告策略核心；即使 Brainfuck 加载失败也保持可用。
         installMediaDownloader(context);
 
@@ -141,6 +144,10 @@ public final class ModuleMain extends XposedModule {
         try {
             if (Build.VERSION.SDK_INT < 29) {
                 ModuleRuntime.log("Media downloader requires Android 10 (API 29); skipped");
+                return;
+            }
+            if (!ConfigStore.longPress()) {
+                ModuleRuntime.log("Long-press media menu disabled by config");
                 return;
             }
             MediaDownloadManager.init(context);

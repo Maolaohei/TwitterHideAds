@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-val appVersion = "3.1.0"
+val appVersion = "4.0.0-xpro.1"
 
 val envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
 val envKeystoreAlias = System.getenv("ANDROID_KEYSTORE_ALIAS")
@@ -12,7 +12,8 @@ val envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 android {
     namespace = "my.MrxSiN.twitterhideads"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
+    ndkPath = System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT")
+    ndkVersion = "30.0.16248370"
 
     /*
      * Release signing is supplied by the environment so that no credential ever
@@ -37,10 +38,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.mrxsin.twitterhideads"
+        applicationId = "me.yg.xadslim"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
+        versionCode = 400
         versionName = appVersion
         // Brainfuck request timing in PolicyStats: debug builds, or -PpolicyTiming.
         buildConfigField("boolean", "POLICY_TIMING", project.hasProperty("policyTiming").toString())
@@ -98,7 +99,6 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
         }
     }
 
@@ -115,7 +115,7 @@ android {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName.set("TwitterHideAds-v$appVersion.apk")
+            output.outputFileName.set("XPro-v$appVersion.apk")
         }
     }
 }

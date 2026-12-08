@@ -201,6 +201,10 @@ public final class TwitterAdBlocker {
             }
             List<Object> args = chain.getArgs();
             Object postModel = args.isEmpty() ? null : args.get(0);
+            if (UserFilter.shouldBlock(postModel)) {
+                PolicyStats.blocked();
+                return null;
+            }
             if (postModel == null) {
                 return chain.proceed();
             }
