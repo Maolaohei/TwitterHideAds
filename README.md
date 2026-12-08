@@ -6,6 +6,8 @@
 
 **An Xposed module that removes promoted posts and ads from X, with its ad policy written in Brainfuck. Yes, really.**
 
+> **X Pro 4.0.0 fork:** This branch is the engine base for **X Pro 4.0.0-xpro.1**. The original **Twitter Hide Ads** project and its author are **MrxSiN** — <https://github.com/MrxSiN/TwitterHideAds>. See [NOTICE.md](NOTICE.md).
+
 Promoted posts and ads are stopped before X draws them, not hidden after.
 
 <br>
